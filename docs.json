@@ -90,7 +90,8 @@
             "icon": "scale-balanced",
             "pages": [
               "trust/security",
-              "trust/privacy"
+              "trust/privacy",
+              "trust/ai-faq"
             ]
           }
         ]

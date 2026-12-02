@@ -1,0 +1,87 @@
+---
+title: "AI FAQ"
+sidebarTitle: "AI FAQ"
+keywords:
+  - "AI"
+  - "FAQ"
+  - "agents"
+  - "privacy"
+  - "security"
+  - "MCP"
+---
+
+## Admin experience
+
+**Do admins have to learn a new tool?**
+
+No. The AI features are built into Fielo Loyalty. Admins chat with Fielo AI on the pages they already use, such as programs, incentives and segments. They can also connect an AI tool they already use through [MCP](/integrations#mcp).
+
+## Admin journey
+
+**Can the AI put an incentive live without my knowledge?**
+
+Not unless you allow it. By default, you decide what goes live. When you create or enhance an incentive with the Incentive Agent, it asks for any missing details and confirms them before building. You then review and activate the rules. [Autonomous Incentive Management](/optimize/autonomous-incentive-management) is the one exception, and you control it per incentive.
+
+**Creating an incentive with AI**
+
+Describe the incentive in plain language and the Incentive Agent drafts the incentive and its rules. Nothing runs until you review and activate it.
+
+**Changing a segment**
+
+Ask the Segment Agent for the change in plain language. It works from your member attributes, so you don't need to know the underlying data model.
+
+**What can the AI create and edit?**
+
+The Incentive Agent creates and edits incentives and rules. The Segment Agent creates and edits segments. Loyalty Designer helps you build a program from scratch. Within the limits you set, Autonomous Incentive Management can also adjust live incentives.
+
+**Letting AI optimize incentives for you**
+
+For each incentive, you set a trust level for each type of optimization:
+
+* **Off**: No AI activity of that type.
+* **Ask Me**: Loyalty Managers are notified by email and approve or reject the change on the incentive page.
+* **Automate**: AI makes the change on its own.
+
+Every autonomous change is recorded on the Recent Updates list with a timestamp and, where applicable, the approver's name.
+
+**Reviewing recommendations**
+
+Recommendations from the AI Weekly Digest appear in the Review Recommendations table on the program page, where you can approve or reject each one. Recommendations that aren't reviewed by the time the next digest is sent are withdrawn.
+
+**Does Churn Prevention send offers automatically?**
+
+That's your choice. By default, proposed reactivation incentives go to a review queue on the program page, where a Loyalty Manager can edit, approve or reject them individually or in bulk. A program can instead be set to activate them automatically. Every incentive Churn Prevention generates has a mandatory end date.
+
+## Using Fielo AI from your own tools
+
+**Can I manage my program from my own AI tool?**
+
+Yes. Through Fielo's MCP integration, admins can ask questions about their program and make changes from the LLM tool of their choice. Fielo Loyalty is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/?q=com.fielo%2Floyalty-playground). To connect your tool, follow the [Loyalty MCP Configuration Guide](/Loyalty-MCP-Configuration-Guide).
+
+## Data, privacy and security
+
+**Is my data used to train AI models?**
+
+No. Fielo uses enterprise-tier agreements with its LLM providers. Your program and member data is never used to train the providers' foundation models.
+
+**Does the LLM provider store my data?**
+
+No. Data is sent for the specific task in an ephemeral environment and isn't stored by the provider beyond the session (zero data retention where applicable).
+
+**Does the AI see my members' personal information?**
+
+PII such as names and email addresses is masked or anonymized before data is processed by an LLM, so the model works on patterns rather than individual identities.
+
+**Is member data shared with third parties for marketing?**
+
+No. Data processed by AI is used only to improve your program.
+
+**Can I audit AI-driven outcomes?**
+
+Yes. Every incentive processing outcome is individually auditable, and autonomous changes are recorded on the Recent Updates list.
+
+**How is AI quality and safety maintained?**
+
+Models are verified with each release for consistent performance and efficiency. Content filtering applies to prompts and completions to detect and prevent harmful content.
+
+Fielo AI is designed to fit your internal governance and compliance standards. For more detail, see [Security](/trust/security) and [Privacy](/trust/privacy).
