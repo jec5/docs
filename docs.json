@@ -59,7 +59,8 @@
               "build/referrals",
               "build/event-schedules",
               "build/profile-completion",
-              "build/member-experience"
+              "build/member-experience",
+              "build/receipt-upload"
             ]
           },
           {
@@ -79,6 +80,7 @@
             "icon": "gauge-high",
             "pages": [
               "optimize/analytics",
+              "optimize/recommendations-agent",
               "optimize/autonomous-incentive-management",
               "optimize/churn-prevention",
               "optimize/uplift-prediction",

@@ -1,0 +1,81 @@
+---
+title: "Receipt Upload"
+description: "Coming soon"
+keywords:
+  - "receipts"
+  - "invoices"
+  - "upload"
+  - "sales"
+  - "member portal"
+---
+
+Receipt Upload lets members earn from purchases that aren't connected to a point of sale or ERP. Members upload a receipt (B2C) or an invoice (B2B) from the Member Portal. Approved documents become Sales and go through standard incentive processing, so members earn the same way they would from any other sale.
+
+## Set up Receipt Upload
+
+### Create an incentive that rewards Sales
+
+Receipt Upload only works when the program has an active [incentive](/build/incentives-config) that rewards Sales. Without one, members can't upload, and the earn card isn't shown.
+
+You can use these criteria to tailor the reward:
+
+- **Submitted Receipt**: reward uploaded receipts differently from other sales.
+- **Purchase Currency**: set a different rate for each currency.
+
+### Configure the program
+
+Open the program and go to the **Receipts** tab. Here you set:
+
+- _Document type_: Receipts, invoices or both.
+- _Purchase currencies_: The currencies the program accepts. Documents in any other currency go to review. There is no conversion between currencies.
+- _Checks_: Each check can be set to **Off**, **Flag** (send the document to review) or **Reject**:
+  - Purchase age
+  - Amount per document
+  - Amount per member
+  - Eligible product
+  - Buyer match (invoices)
+- _Auto-approve_: Documents that pass every check are approved without review. This is on by default.
+- _Member limit and monthly cap_: How many documents a member can submit in a rolling window, and how many the program accepts per month. Documents over either limit are refused before any processing.
+- _Image retention_: How long to keep the uploaded images after the final decision: 6, 12 (default), 24 or 48 months, or indefinitely. After that, the files are deleted. The receipt keeps its data and history.
+- _Member-facing text_: The wording members see, for B2C and B2B.
+
+### Add tax IDs
+
+For B2B invoices, the buyer's tax ID on the invoice must match the **Tax ID** on the member (the company). Add Tax IDs to your members, and to your stores if you want stores matched by tax ID.
+
+### Choose what members see
+
+The Receipts page, its navigation item and the earn card appear in the Member Portal unless you check **Hide** on the Receipts component.
+
+If the program has no active incentive that rewards Sales, the Upload button and earn card are hidden. The Receipts page stays, so members can still follow what they've already sent.
+
+## Review documents
+
+Documents that are flagged or inconclusive appear as **Needs review**. Open one to see the document alongside the data read from it, then approve or reject it.
+
+- **Approve**: A Sale is created with the document attached and goes through incentive processing.
+- **Reject**: Choose a rejection reason. Reasons are managed in **Incentive Setup**, and each reason says whether the member may try again.
+
+<Info>
+  Approved receipts aren't reverted. To correct points after approval, use a manual points adjustment.
+</Info>
+
+## How members use it
+
+1. The member opens **Receipts** in the Member Portal, or taps the earn card, and selects **Upload**.
+2. They choose photos or files (images or PDF, with several pages per document) from their phone or computer. The portal doesn't have a camera or scan screen.
+3. Fielo AI reads the document and your checks run.
+4. The member follows its status on the Receipts page and receives an email at every status change.
+
+| Status | Meaning |
+| --- | --- |
+| Pending | Received and being processed |
+| Needs review | Waiting for an admin |
+| Approved | A Sale was created |
+| Rejected | Not accepted, with the reason shown |
+
+Once a document is processed, the receipt shows the points the member earned, or that none were earned. A rejected document can be resubmitted only when its rejection reason allows it.
+
+### Duplicates
+
+The same file can't be submitted twice, even by different members or in different programs.
