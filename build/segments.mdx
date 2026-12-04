@@ -41,6 +41,20 @@ After you've added your criteria, specify whether **All criteria must match** fo
 
 When ready, you can activate your segment from its detail page. Under the criteria list, click **Submit**. It can take up to 15 minutes for your segment to become active.
 
+### Date-Based Criteria
+
+For date and date/time attributes, you can base a criterion on how recent a date is, instead of comparing it to a fixed date. The criterion checks the attribute's value against today (for date attributes) or the current moment (for date/time attributes), so you set it once and it keeps working as time passes.
+
+You can check whether the value is:
+
+- **Within** a number of days of today, or
+- **More than** a number of days from today.
+
+For example:
+
+- _Join Date Time_ within 15 days: members who joined in the last 15 days, such as a "New members" segment.
+- _Last Activity Date_ more than 30 days ago: members who haven't been active in a month, such as a "Lapsing members" segment.
+
 ### Manage List Segment Membership
 
 List segments can be managed via API, as well as manually.
