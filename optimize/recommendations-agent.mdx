@@ -1,6 +1,6 @@
 ---
 title: "Recommendations Agent"
-description: "Coming soon"
+description: "Get AI suggestions for improving your loyalty program, choose which ones to apply, and keep a record of every decision, on a schedule or on demand."
 keywords:
   - "recommendations"
   - "AI"
@@ -8,11 +8,11 @@ keywords:
   - "program"
 ---
 
-Recommendations Agent sends you AI suggestions for improving your program, and lets you review them and ask Fielo AI about the reasoning.
+Recommendations Agent analyzes your program and its sales data, then proposes changes to improve it. You decide which changes to apply, so nothing is changed without your approval.
 
-## Receive recommendations
+## What it can recommend
 
-Fielo AI emails Loyalty Managers recommendations for improving your program. Recommendations can be new or edited versions of:
+Fielo AI can recommend new or edited versions of:
 
 - Incentives
 - Segments
@@ -20,13 +20,69 @@ Fielo AI emails Loyalty Managers recommendations for improving your program. Rec
 - Tiers and tier settings
 - Rewards
 
-They're based on your current incentives and rules, segments and criteria, caps, tiers, rewards, and your sales and incentive results.
+Recommendations are based on your current incentives and rules, segments and criteria, caps, tiers, rewards, and your sales and incentive results. For example, the agent might suggest:
+
+- Changing a bonus from a flat 4 points to 4 times the purchase value
+- Adding a qualifying condition to an incentive
+- Extending the end date of an expired incentive
+
+## Generate recommendations
+
+Fielo AI emails Loyalty Managers recommendations for improving your program. You can receive them on a schedule or generate them on demand.
+
+- **On a schedule:** Recommendations are generated weekly by default. In your program settings, you can choose **Weekly**, **Monthly** or **Off**.
+- **On demand:** Select **Create Program Recommendation**, choose a program, then select **Submit**. The agent runs in the background.
+
+<Frame>
+  ![Create Program Recommendation dialog with a program selected and Cancel and Submit buttons](/images/recommendations-agent-create.png)
+</Frame>
+
+If the agent finds nothing to change, the status shows **No Recommendations**.
+
+Each program has only one set of recommendations awaiting review. When a new set is generated, on a schedule or on demand, any set you haven't acted on is withdrawn.
 
 ## Review recommendations
 
-Go to the program page and open **Review Recommendations**. For each one you can see the details, such as criteria, rewards and period, then approve or reject it. Each decision is timestamped and records who made it.
+The **Review Recommendation** screen lists every change the agent proposes for the program, each with its own checkbox.
 
-Any recommendation that hasn't been reviewed by the time the next ones are generated is withdrawn.
+<Frame>
+  ![Review Recommendation screen showing a proposed incentive edit with an Is Selected checkbox](/images/recommendations-agent-review.png)
+</Frame>
+
+<Steps>
+  <Step title="Read the proposed changes">
+    Open the recommendation to see each change and the reasoning behind it.
+  </Step>
+  <Step title="Select the changes you want">
+    Select the checkbox next to each change you want to apply.
+  </Step>
+  <Step title="Choose an action">
+    - **Approve:** Applies the selected changes. You must select at least one.
+    - **Reject:** Dismisses all the recommendations without applying anything.
+    - **Save for later:** Keeps them pending.
+  </Step>
+</Steps>
+
+Each proposed change includes a **Changes** table that summarizes its impact. The action buttons are at the bottom of the screen.
+
+<Frame>
+  ![Changes table describing an end date extension, with Save for later, Reject and Approve buttons](/images/recommendations-agent-actions.png)
+</Frame>
+
+## Track decisions
+
+The **Recommendations** tab on the program page lists past recommendations, with the review status, the decision date and who decided.
+
+| Status | Meaning |
+| --- | --- |
+| Pending Review | Waiting for your decision |
+| Fully approved | Every change was approved |
+| Partially approved | Only some changes were approved |
+| Rejected | No changes were applied |
+| Withdrawn | Replaced by newer recommendations |
+| No Recommendations | The agent found nothing to change |
+
+Within a recommendation, approved and rejected changes appear on separate tabs.
 
 ## Ask about recommendations
 
