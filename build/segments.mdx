@@ -55,6 +55,36 @@ For example:
 - _Join Date Time_ within 15 days: members who joined in the last 15 days, such as a "New members" segment.
 - _Last Activity Date_ more than 30 days ago: members who haven't been active in a month, such as a "Lapsing members" segment.
 
+### Related Data Criteria
+
+A criterion doesn't have to look only at attributes of the member. You can also build one from the member's related records: **Sales**, **Events**, **Redemptions** or **Ledger Entries**.
+
+A related data criterion has up to three parts:
+
+1. **Filter the records.** Narrow them down with simple conditions, such as _Sale Type_ = Liquids.
+2. **Limit by date.** Keep only records within, or more than, a number of days from today, using a date or date/time field such as _Sale Date_. This works like [date-based criteria](#date-based-criteria).
+3. **Count or sum.** Count the records that match, or add up a field from them, such as _Total Amount_. Then compare the result to a value.
+
+For example, this criterion matches members whose Sales add up to more than \$100 in Total Amount, where the Sale Date is within the last 60 days and the Sale Type is Liquids.
+
+Related data criteria let you build segments such as members who:
+
+- purchased through a specific channel, such as in-store, online or mobile
+- purchased from a specific product category
+- purchased a specific product or brand
+
+### RFM Segmentation
+
+RFM segments group members by how recently they purchased, how often, and how much they spend. You can use them to target incentives based on where a member is in their journey. You can create a criterion based on a member's:
+
+- **Total lifetime spend:** the sum of the Total Amount of all their Sales.
+- **Average sale value:** their lifetime spend divided by their number of Sales.
+- **Number of Sales** in the last x days.
+- **Days since last Sale.**
+- **Days since last Redemption.**
+
+For example, combine _Days since last Sale_ with _Total lifetime spend_ to find high-value members who haven't purchased recently.
+
 ### Manage List Segment Membership
 
 List segments can be managed via API, as well as manually.
