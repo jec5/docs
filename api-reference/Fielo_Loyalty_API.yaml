@@ -1,0 +1,2352 @@
+openapi: 3.0.3
+info:
+  title: Fielo Loyalty API
+  version: 1.0.0
+  description: |-
+    Use the Fielo Loyalty API to manage members, sales, rewards, redemptions and other loyalty data from your own systems.
+
+    ## Base URL
+
+    Requests are sent to your Fielo Loyalty environment: `https://{host}/dx/api/application/v2`. Replace `{host}` with the hostname of your environment.
+
+    ## Authentication
+
+    Send a bearer token in the `Authorization` header: `Authorization: Bearer <token>`.
+
+    ## Required headers
+
+    - `Prefer: namespaced` on every request.
+    - `Content-Type: application/json` on requests with a body.
+    - `If-Match` on requests that change an existing record. It must hold the record's current version, otherwise the request fails with `412 Precondition Failed`.
+
+    ## Endpoint types
+
+    - **Records** (`/objects`, `/cases`): create records and run actions on them.
+    - **Data views** (`/data_views/...`): look up records. Send search values in `dataViewParameters`.
+    - **Attachments** (`/attachments`): download files produced by background jobs.
+servers:
+- url: https://{host}/dx/api/application/v2
+  description: Your Fielo Loyalty environment
+  variables:
+    host:
+      default: your-environment.app.fielo.com
+      description: Hostname of your Fielo Loyalty environment.
+security:
+- bearerAuth: []
+tags:
+- name: Members
+  description: Create and manage members, balances and member status.
+- name: Segments
+  description: Group members into segments.
+- name: Rewards
+  description: Manage the rewards members can redeem.
+- name: Products
+  description: Manage the product catalog used by sales and incentives.
+- name: Stores
+  description: Manage the stores where sales take place.
+- name: Sales
+  description: Send sales for incentive processing.
+- name: Redemptions
+  description: Redeem rewards and manage voucher codes.
+- name: Programs
+  description: Look up loyalty programs.
+- name: Background jobs
+  description: Track background jobs and download their output.
+paths:
+  /objects:
+    post:
+      operationId: createObject
+      summary: Create a record
+      description: |-
+        Creates a member, product, reward, sale, segment or store. Choose the type with the `object` query parameter and send the matching request body (see the examples).
+
+        | `object` | Creates | Body schema |
+        |---|---|---|
+        | `Loyalty__Member` | Member | `CreateMemberRequest` |
+        | `Loyalty__Product` | Product | `CreateProductRequest` |
+        | `Loyalty__Reward` | Reward | `CreateRewardRequest` |
+        | `Loyalty__Sale` | Sale | `CreateSaleRequest` |
+        | `Loyalty__Segment` | Segment | `CreateSegmentRequest` |
+        | `Loyalty__Store` | Store | `CreateStoreRequest` |
+
+        To create a redemption, use **Create a redemption**.
+      tags:
+      - Members
+      - Products
+      - Rewards
+      - Sales
+      - Segments
+      - Stores
+      parameters:
+      - name: object
+        in: query
+        required: true
+        description: Type of record to create.
+        schema:
+          type: string
+          enum:
+          - Loyalty__Member
+          - Loyalty__Product
+          - Loyalty__Reward
+          - Loyalty__Sale
+          - Loyalty__Segment
+          - Loyalty__Store
+        example: Loyalty__Store
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/CreateMemberRequest'
+              - $ref: '#/components/schemas/CreateProductRequest'
+              - $ref: '#/components/schemas/CreateRewardRequest'
+              - $ref: '#/components/schemas/CreateSaleRequest'
+              - $ref: '#/components/schemas/CreateSegmentRequest'
+              - $ref: '#/components/schemas/CreateStoreRequest'
+            examples:
+              member:
+                summary: Create a member (object=Loyalty__Member)
+                value:
+                  objectTypeID: Loyalty__Member
+                  content:
+                    Loyalty__Origin: API
+                    Loyalty__ExternalID: '34567890'
+                    Loyalty__DateOfBirth: '2010-07-05'
+                    Loyalty__EmailAddress: Sample@email.com
+                    Loyalty__FullName: Sample Member
+                    Loyalty__MobileNumber: '9876543210'
+                    Loyalty__JoinDateTime: '2023-05-06T16:56:27.066Z'
+                    Loyalty__ProgramBusinessID: P-337UUW
+              product:
+                summary: Create a product (object=Loyalty__Product)
+                value:
+                  objectTypeID: Loyalty__Product
+                  content:
+                    Loyalty__Origin: API
+                    PegaPlatform__Name: Nuggets
+                    PegaPlatform__Description: Nuggets
+                    Loyalty__ProductCode: '195206'
+                    Loyalty__Brand: Burger King
+                    Loyalty__Category: Snack
+                    Loyalty__Incentivizable: true
+              reward:
+                summary: Create a reward (object=Loyalty__Reward)
+                value:
+                  objectTypeID: Loyalty__Reward
+                  content:
+                    Loyalty__Origin: API
+                    PegaPlatform__Name: BK Apparel
+                    Loyalty__ExternalID: '45670'
+                    Loyalty__RewardType: stock_control
+                    Loyalty__RewardExpiration: '2025-09-06T04:00:00.000Z'
+                    Loyalty__RewardCost: '10'
+                    Loyalty__DaysAvailable: '5'
+              sale:
+                summary: Create a sale (object=Loyalty__Sale)
+                value:
+                  objectTypeID: Loyalty__SaleCase
+                  content:
+                    Loyalty__Origin: API
+                    Loyalty__ExternalID: 3aassdsadsad55aa921945595279542051
+                    Loyalty__SaleChannelCode: TT01
+                    Loyalty__PointOfSaleID: '10'
+                    Loyalty__SaleItems:
+                    - Loyalty__ProductCode: '19520'
+                      Loyalty__Quantity: 1
+                      Loyalty__TotalAmount: 10
+                    - Loyalty__ProductCode: '195201'
+                      Loyalty__Quantity: 1
+                      Loyalty__TotalAmount: 10
+                    Loyalty__SaleDateTime: '2025-07-01T10:56:27.066Z'
+                    Loyalty__MemberExternalID: TEST-MEMBER-001
+                    Loyalty__StoreCode: NW-RJ462
+              segment:
+                summary: Create a segment (object=Loyalty__Segment)
+                value:
+                  objectTypeID: Loyalty__SegmentCase
+                  content:
+                    PegaPlatform__Name: Test segment
+                    PegaPlatform__Description: Test segment
+              store:
+                summary: Create a store (object=Loyalty__Store)
+                value:
+                  objectTypeID: Loyalty__Store
+                  content:
+                    Loyalty__Origin: API
+                    Loyalty__StoreCode: NW-RJ451234
+                    PegaPlatform__Name: Store6
+                    PegaPlatform__Description: Store6 Description
+                    Loyalty__Address:
+                      Loyalty__Street: Street1
+                      Loyalty__City: City1
+                      Loyalty__StateProvince: State1
+                      Loyalty__Country: BRAZIL
+                      Loyalty__PostalCode: '12345'
+                    Loyalty__IsParticipating: true
+      responses:
+        '201':
+          description: Record created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /objects/{objectId}/actions/PegaPlatform__Edit:
+    patch:
+      operationId: updateObject
+      summary: Update a product, reward or store
+      description: Updates a product, reward or store. Send the body that matches the type of record identified
+        by `objectId`. To update a member, use **Update a member**.
+      tags:
+      - Products
+      - Rewards
+      - Stores
+      parameters:
+      - $ref: '#/components/parameters/ObjectId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/UpdateProductRequest'
+              - $ref: '#/components/schemas/UpdateRewardRequest'
+              - $ref: '#/components/schemas/UpdateStoreRequest'
+            examples:
+              product:
+                summary: Update a product
+                value:
+                  content:
+                    PegaPlatform__Name: Product
+                    PegaPlatform__Description: UpdatedDescription
+                    Loyalty__ProductCode: '195206'
+                    Loyalty__Brand: Brand
+                    Loyalty__Category: Category
+                    Loyalty__Incentivizable: true
+                  pageInstructions: []
+              reward:
+                summary: Update a reward
+                value:
+                  content:
+                    Loyalty__RewardType: stock_control
+                    Loyalty__RewardExpiration: '2025-09-06T04:00:00.000Z'
+                    Loyalty__RewardCost: '10'
+                    Loyalty__DaysAvailable: 5
+                    Loyalty__Prices:
+                    - PegaPlatform__Name: Points
+                      Loyalty__Amount: 5
+              store:
+                summary: Update a store
+                value:
+                  content:
+                    PegaPlatform__Name: Store4
+                    PegaPlatform__Description: Store4 Description
+                    Loyalty__StoreCode: NW-RJ451
+                    Loyalty__Address:
+                      Loyalty__Street: Street1
+                      Loyalty__City: City1
+                      Loyalty__StateProvince: State1
+                      Loyalty__PostalCode: '12345'
+                      Loyalty__Country: BRAZIL
+                    Loyalty__IsParticipating: true
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Record updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{objectId}/actions/Loyalty__DeleteObject:
+    patch:
+      operationId: deleteObject
+      summary: Delete a product, reward or store
+      description: Deletes the product, reward or store identified by `objectId`.
+      tags:
+      - Products
+      - Rewards
+      - Stores
+      parameters:
+      - $ref: '#/components/parameters/ObjectId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Record deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{memberId}/actions/Loyalty__Edit:
+    patch:
+      operationId: updateMember
+      summary: Update a member
+      description: Updates a member's profile details.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/MemberId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateMemberRequest'
+      responses:
+        '200':
+          description: Member updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{memberId}/actions/Loyalty__AddBalance:
+    patch:
+      operationId: addBalanceToMember
+      summary: Add balance to a member
+      description: Adds an amount to one or more of a member's currency balances.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/MemberId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddBalanceRequest'
+      responses:
+        '200':
+          description: Balance added.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{memberId}/actions/Loyalty__MarkAsActive2:
+    patch:
+      operationId: markMemberAsActive
+      summary: Mark a member as active
+      description: Sets the member to active.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/MemberId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Member updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{memberId}/actions/Loyalty__MarkAsBlockAccruals:
+    patch:
+      operationId: markMemberAsBlockAccruals
+      summary: Block a member's accruals
+      description: Blocks the member from earning new incentives. Redemptions remain allowed.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/MemberId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Member updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{memberId}/actions/Loyalty__MarkAsBlockAll:
+    patch:
+      operationId: markMemberAsBlockAll
+      summary: Block a member's accruals and redemptions
+      description: Blocks the member from both earning and redeeming.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/MemberId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Member updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{objectId}/actions/PegaPlatform__MarkAsInactive:
+    patch:
+      operationId: markAsInactive
+      summary: Mark a member or segment as inactive
+      description: Sets the member or segment identified by `objectId` to inactive.
+      tags:
+      - Members
+      - Segments
+      parameters:
+      - $ref: '#/components/parameters/MemberOrSegmentId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Record set to inactive.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /data_views/Loyalty__MemberByExternalID:
+    post:
+      operationId: getMemberByExternalId
+      summary: Get a member by external ID
+      description: Returns the member that has the given external ID.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberByExternalIDQuery'
+      responses:
+        '200':
+          description: Matching member.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /data_views/Loyalty__LedgerEntriesBetweenDates:
+    post:
+      operationId: getLedgerEntriesBetweenDates
+      summary: Get ledger entries between dates
+      description: Returns a member's ledger entries created between two dates. Use `query.select` to
+        choose the fields to return.
+      tags:
+      - Members
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LedgerEntriesQuery'
+      responses:
+        '200':
+          description: Ledger entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /objects/{segmentId}/actions/Loyalty__AddMembers:
+    patch:
+      operationId: addMembersToSegment
+      summary: Add members to a segment
+      description: Adds members to a segment, identified by external ID.
+      tags:
+      - Segments
+      parameters:
+      - $ref: '#/components/parameters/SegmentId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMembersToSegmentRequest'
+      responses:
+        '200':
+          description: Members added.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{segmentId}/actions/Loyalty__RemoveMembers:
+    patch:
+      operationId: removeMembersFromSegment
+      summary: Remove members from a segment
+      description: Removes members from a segment, identified by external ID.
+      tags:
+      - Segments
+      parameters:
+      - $ref: '#/components/parameters/SegmentId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveMembersFromSegmentRequest'
+      responses:
+        '200':
+          description: Members removed.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{segmentId}/actions/PegaPlatform__MarkAsActive:
+    patch:
+      operationId: markSegmentAsActive
+      summary: Mark a segment as active
+      description: Sets the segment to active.
+      tags:
+      - Segments
+      parameters:
+      - $ref: '#/components/parameters/SegmentId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ObjectActionRequest'
+            examples:
+              default:
+                value:
+                  pageInstructions: []
+      responses:
+        '200':
+          description: Segment updated.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /data_views/Loyalty__GetSegmentsByStatus:
+    post:
+      operationId: getSegmentsByStatus
+      summary: Get segments by status
+      description: Returns the segments with the given status.
+      tags:
+      - Segments
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentsByStatusQuery'
+      responses:
+        '200':
+          description: Matching segments.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /objects/{rewardId}/actions/Loyalty__AddRewardStock:
+    patch:
+      operationId: addRewardStock
+      summary: Add reward stock
+      description: Adds stock to a reward.
+      tags:
+      - Rewards
+      parameters:
+      - $ref: '#/components/parameters/RewardId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddRewardStockRequest'
+      responses:
+        '200':
+          description: Stock added.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /data_views/Loyalty__GetRewardByBusinessKeys:
+    post:
+      operationId: getRewardByExternalId
+      summary: Get a reward by external ID
+      description: Returns the reward that has the given external ID.
+      tags:
+      - Rewards
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RewardByExternalIDQuery'
+      responses:
+        '200':
+          description: Matching reward.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /data_views/Loyalty__GetProductByBusinessKeys:
+    post:
+      operationId: getProductByProductCode
+      summary: Get a product by product code
+      description: Returns the product that has the given product code.
+      tags:
+      - Products
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductByCodeQuery'
+      responses:
+        '200':
+          description: Matching product.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /data_views/Loyalty__GetStoreByBusinessKeys:
+    post:
+      operationId: getStoreByStoreCode
+      summary: Get a store by store code
+      description: Returns the store that has the given store code.
+      tags:
+      - Stores
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StoreByCodeQuery'
+      responses:
+        '200':
+          description: Matching store.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StoreListResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /cases:
+    post:
+      operationId: createRedemption
+      summary: Create a redemption
+      description: Creates a redemption for a member. Each redemption item identifies the reward, the
+        quantity and the voucher code.
+      tags:
+      - Redemptions
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRedemptionRequest'
+      responses:
+        '201':
+          description: Redemption created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreatedObjectResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /data_views/Loyalty__RedemptionItemsByVoucherCode:
+    post:
+      operationId: getRedemptionItemByVoucherCode
+      summary: Get a redemption item by voucher code
+      description: Returns the redemption item that has the given voucher code.
+      tags:
+      - Redemptions
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedemptionItemByVoucherQuery'
+      responses:
+        '200':
+          description: Matching redemption item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /objects/{redemptionItemId}/actions/Loyalty__Lock:
+    patch:
+      operationId: lockVoucherCode
+      summary: Lock a voucher code
+      description: Locks the voucher code of a redemption item.
+      tags:
+      - Redemptions
+      parameters:
+      - $ref: '#/components/parameters/RedemptionItemId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmptyContentRequest'
+            examples:
+              default:
+                value:
+                  content: {}
+      responses:
+        '200':
+          description: Voucher code locked.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /objects/{redemptionItemId}/actions/Loyalty__Use:
+    patch:
+      operationId: useVoucherCode
+      summary: Use a voucher code
+      description: Marks the voucher code of a redemption item as used.
+      tags:
+      - Redemptions
+      parameters:
+      - $ref: '#/components/parameters/RedemptionItemId'
+      - $ref: '#/components/parameters/Prefer'
+      - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UseVoucherRequest'
+            examples:
+              default:
+                value:
+                  content: {}
+      responses:
+        '200':
+          description: Voucher code used.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+  /data_views/Loyalty__ProgramList:
+    post:
+      operationId: getProgramList
+      summary: Get program list
+      description: Returns the programs available in your environment, including their business IDs.
+      tags:
+      - Programs
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramListQuery'
+      responses:
+        '200':
+          description: Programs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /data_views/PegaPlatform__BackgroundJobList:
+    post:
+      operationId: getBackgroundJobs
+      summary: Get background jobs
+      description: Returns background jobs, with filtering, sorting and paging.
+      tags:
+      - Background jobs
+      parameters:
+      - $ref: '#/components/parameters/Prefer'
+      requestBody:
+        required: true
+        description: ''
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BackgroundJobsQuery'
+      responses:
+        '200':
+          description: Background jobs.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DataViewResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /attachments/{attachmentId}:
+    get:
+      operationId: downloadBackgroundJobAttachment
+      summary: Download a background job attachment
+      description: Downloads the file produced by a background job.
+      tags:
+      - Background jobs
+      parameters:
+      - $ref: '#/components/parameters/AttachmentId'
+      - $ref: '#/components/parameters/Prefer'
+      responses:
+        '200':
+          description: The attachment file.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Bearer token for your Fielo Loyalty environment.
+  parameters:
+    Prefer:
+      name: Prefer
+      in: header
+      required: true
+      description: Must be `namespaced`. Makes the API read and return field names with their application
+        namespace prefix (for example `Loyalty__FullName`).
+      schema:
+        type: string
+        enum:
+        - namespaced
+      example: namespaced
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Current version of the record being changed. If it does not match the stored version,
+        the request fails with `412 Precondition Failed`. Read the current version first, for example
+        from the `@version` field returned by the data view endpoints.
+      schema:
+        type: integer
+        format: int32
+      example: 7
+    MemberId:
+      name: memberId
+      in: path
+      required: true
+      description: Unique `ID` of the member. Returned when the member is created, and as `PegaPlatform__ID`
+        by **Get Member by External ID**.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fTWVtYmVyXzZhNzVlMmExMjVmYTNiOWU1NGQ1YWQwNg
+    SegmentId:
+      name: segmentId
+      in: path
+      required: true
+      description: Unique `ID` of the segment. Returned when the segment is created.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fU2VnbWVudENhc2VfNmFiNDE2ZTczNmJjNDM1Y2Y0MjQzNTY1
+    RewardId:
+      name: rewardId
+      in: path
+      required: true
+      description: Unique `ID` of the reward. Returned when the reward is created, and as `PegaPlatform__ID`
+        by **Get Reward by External ID**.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fUmV3YXJkXzY4OWRmMWM0ZjY4MTRmMDBhNjg5MjI1Ng
+    RedemptionItemId:
+      name: redemptionItemId
+      in: path
+      required: true
+      description: Unique `ID` of the redemption item. Use **Get Redemption Item by Voucher Code** to
+        find it.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fUmVkZW1wdGlvbkl0ZW1DYXNlXzY4OWUxNzMwZjY4MTRmMDBhNjg5MjM1MA
+    ObjectId:
+      name: objectId
+      in: path
+      required: true
+      description: Unique `ID` of the record (product, reward or store). Returned when the record is created.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2
+    MemberOrSegmentId:
+      name: objectId
+      in: path
+      required: true
+      description: Unique `ID` of the member or segment.
+      schema:
+        type: string
+      example: STE6TG95YWx0eV9fTWVtYmVyXzZhNzVlMmExMjVmYTNiOWU1NGQ1YWQwNg
+    AttachmentId:
+      name: attachmentId
+      in: path
+      required: true
+      description: Unique `ID` of the attachment produced by a background job.
+      schema:
+        type: string
+      example: STE6UGVnYVBsYXRmb3JtX19BdHRhY2htZW50XzY4YmFmMmJkZTBjNmRhMjE3ZGRjZmViZQ
+  responses:
+    BadRequest:
+      description: The request is malformed or contains invalid values.
+    Unauthorized:
+      description: Missing or invalid credentials.
+    Forbidden:
+      description: The credentials do not have permission for this operation.
+    NotFound:
+      description: The record or resource was not found.
+    PreconditionFailed:
+      description: The `If-Match` version does not match the current version of the record. Read the record
+        again and retry.
+  schemas:
+    AddBalanceRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__AdjustBalances:
+              type: array
+              items:
+                type: object
+                properties:
+                  Loyalty__Amount:
+                    type: integer
+                    description: Amount to add to the balance.
+                  Loyalty__Name:
+                    type: string
+                    description: Name of the member currency (for example `Points`).
+                required:
+                - Loyalty__Amount
+                - Loyalty__Name
+              description: Balance adjustments to apply.
+      example:
+        content:
+          Loyalty__AdjustBalances:
+          - Loyalty__Amount: 20
+            Loyalty__Name: Points
+    AddMembersToSegmentRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__MembersList:
+              type: array
+              items:
+                type: object
+                properties:
+                  Loyalty__ExternalID:
+                    type: string
+                    description: Your own unique identifier for the record. Use it to look the record
+                      up later.
+              description: Members, identified by external ID.
+      example:
+        content:
+          Loyalty__MembersList:
+          - Loyalty__ExternalID: '34567890'
+          - Loyalty__ExternalID: '34567899'
+    AddRewardStockRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__RewardQuantity:
+              type: integer
+              description: Quantity of stock to add to the reward.
+      example:
+        content:
+          Loyalty__RewardQuantity: 100
+    CreateMemberRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            Loyalty__ExternalID:
+              type: string
+              description: Your own unique identifier for the record. Use it to look the record up later.
+            Loyalty__DateOfBirth:
+              type: string
+              description: Date of birth (`YYYY-MM-DD`).
+              format: date
+            Loyalty__EmailAddress:
+              type: string
+              description: Email address.
+            Loyalty__FullName:
+              type: string
+              description: Full name.
+            Loyalty__MobileNumber:
+              type: string
+              description: Mobile phone number.
+            Loyalty__JoinDateTime:
+              type: string
+              description: Date and time the member joined the program (ISO 8601, UTC).
+              format: date-time
+            Loyalty__ProgramBusinessID:
+              type: string
+              description: Business ID of the program the member belongs to (for example `P-337UUW`).
+                Use **Get Program List** to find it.
+      example:
+        objectTypeID: Loyalty__Member
+        content:
+          Loyalty__Origin: API
+          Loyalty__ExternalID: '34567890'
+          Loyalty__DateOfBirth: '2010-07-05'
+          Loyalty__EmailAddress: Sample@email.com
+          Loyalty__FullName: Sample Member
+          Loyalty__MobileNumber: '9876543210'
+          Loyalty__JoinDateTime: '2023-05-06T16:56:27.066Z'
+          Loyalty__ProgramBusinessID: P-337UUW
+    CreateProductRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            PegaPlatform__Description:
+              type: string
+              description: Description.
+            Loyalty__ProductCode:
+              type: string
+              description: Unique product code.
+            Loyalty__Brand:
+              type: string
+              description: Product brand.
+            Loyalty__Category:
+              type: string
+              description: Product category.
+            Loyalty__Incentivizable:
+              type: boolean
+              description: Whether purchases of this product can earn incentives.
+      example:
+        objectTypeID: Loyalty__Product
+        content:
+          Loyalty__Origin: API
+          PegaPlatform__Name: Nuggets
+          PegaPlatform__Description: Nuggets
+          Loyalty__ProductCode: '195206'
+          Loyalty__Brand: Burger King
+          Loyalty__Category: Snack
+          Loyalty__Incentivizable: true
+    CreateRedemptionRequest:
+      type: object
+      properties:
+        caseTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            Loyalty__MemberExternalID:
+              type: string
+              description: External ID of the member.
+            Loyalty__RedemptionItems:
+              type: array
+              items:
+                type: object
+                properties:
+                  Loyalty__Quantity:
+                    type: string
+                    description: Quantity.
+                  Loyalty__RewardExternalID:
+                    type: string
+                    description: External ID of the reward.
+                  Loyalty__VoucherCode:
+                    type: string
+                    description: Voucher code for the redemption item.
+              description: Rewards being redeemed.
+      example:
+        caseTypeID: Loyalty__RedemptionCase
+        content:
+          Loyalty__Origin: API
+          Loyalty__MemberExternalID: '34567890'
+          Loyalty__RedemptionItems:
+          - Loyalty__Quantity: '1'
+            Loyalty__RewardExternalID: '34567'
+            Loyalty__VoucherCode: 4532412a
+          - Loyalty__Quantity: '1'
+            Loyalty__RewardExternalID: '45678'
+            Loyalty__VoucherCode: 2312312a
+    CreateRewardRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            Loyalty__ExternalID:
+              type: string
+              description: Your own unique identifier for the record. Use it to look the record up later.
+            Loyalty__RewardType:
+              type: string
+              description: Reward type (for example `stock_control`).
+            Loyalty__RewardExpiration:
+              type: string
+              description: Date and time the reward expires (ISO 8601, UTC).
+              format: date-time
+            Loyalty__RewardCost:
+              type: string
+              description: Cost of the reward.
+            Loyalty__DaysAvailable:
+              type: string
+              description: Number of days the reward is available.
+      example:
+        objectTypeID: Loyalty__Reward
+        content:
+          Loyalty__Origin: API
+          PegaPlatform__Name: BK Apparel
+          Loyalty__ExternalID: '45670'
+          Loyalty__RewardType: stock_control
+          Loyalty__RewardExpiration: '2025-09-06T04:00:00.000Z'
+          Loyalty__RewardCost: '10'
+          Loyalty__DaysAvailable: '5'
+    CreateSaleRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            Loyalty__ExternalID:
+              type: string
+              description: Your own unique identifier for the record. Use it to look the record up later.
+            Loyalty__SaleChannelCode:
+              type: string
+              description: Code of the sales channel the sale came from.
+            Loyalty__PointOfSaleID:
+              type: string
+              description: Identifier of the point of sale.
+            Loyalty__SaleItems:
+              type: array
+              items:
+                type: object
+                properties:
+                  Loyalty__ProductCode:
+                    type: string
+                    description: Unique product code.
+                  Loyalty__Quantity:
+                    type: integer
+                    description: Quantity.
+                  Loyalty__TotalAmount:
+                    type: integer
+                    description: Total amount for the line item.
+              description: Line items of the sale.
+            Loyalty__SaleDateTime:
+              type: string
+              description: Date and time of the sale (ISO 8601, UTC).
+              format: date-time
+            Loyalty__MemberExternalID:
+              type: string
+              description: External ID of the member.
+            Loyalty__StoreCode:
+              type: string
+              description: Unique store code.
+      example:
+        objectTypeID: Loyalty__SaleCase
+        content:
+          Loyalty__Origin: API
+          Loyalty__ExternalID: 3aassdsadsad55aa921945595279542051
+          Loyalty__SaleChannelCode: TT01
+          Loyalty__PointOfSaleID: '10'
+          Loyalty__SaleItems:
+          - Loyalty__ProductCode: '19520'
+            Loyalty__Quantity: 1
+            Loyalty__TotalAmount: 10
+          - Loyalty__ProductCode: '195201'
+            Loyalty__Quantity: 1
+            Loyalty__TotalAmount: 10
+          Loyalty__SaleDateTime: '2025-07-01T10:56:27.066Z'
+          Loyalty__MemberExternalID: TEST-MEMBER-001
+          Loyalty__StoreCode: NW-RJ462
+    CreateSegmentRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            PegaPlatform__Description:
+              type: string
+              description: Description.
+      example:
+        objectTypeID: Loyalty__SegmentCase
+        content:
+          PegaPlatform__Name: Test segment
+          PegaPlatform__Description: Test segment
+    CreateStoreRequest:
+      type: object
+      properties:
+        objectTypeID:
+          type: string
+          description: Type of record being created.
+        content:
+          type: object
+          properties:
+            Loyalty__Origin:
+              type: string
+              description: Source of the record. Use `API` for records created through this API.
+            Loyalty__StoreCode:
+              type: string
+              description: Unique store code.
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            PegaPlatform__Description:
+              type: string
+              description: Description.
+            Loyalty__Address:
+              type: object
+              properties:
+                Loyalty__Street:
+                  type: string
+                  description: Street.
+                Loyalty__City:
+                  type: string
+                  description: City.
+                Loyalty__StateProvince:
+                  type: string
+                  description: State or province.
+                Loyalty__Country:
+                  type: string
+                  description: Country.
+                Loyalty__PostalCode:
+                  type: string
+                  description: Postal code.
+              description: Store address.
+            Loyalty__IsParticipating:
+              type: boolean
+              description: Whether the store participates in the program.
+      example:
+        objectTypeID: Loyalty__Store
+        content:
+          Loyalty__Origin: API
+          Loyalty__StoreCode: NW-RJ451234
+          PegaPlatform__Name: Store6
+          PegaPlatform__Description: Store6 Description
+          Loyalty__Address:
+            Loyalty__Street: Street1
+            Loyalty__City: City1
+            Loyalty__StateProvince: State1
+            Loyalty__Country: BRAZIL
+            Loyalty__PostalCode: '12345'
+          Loyalty__IsParticipating: true
+    ObjectActionRequest:
+      type: object
+      properties:
+        pageInstructions:
+          type: array
+          items:
+            type: string
+          description: Optional page instructions. Send an empty array when not needed.
+      example:
+        pageInstructions: []
+      description: Body for actions that need no input. Send an empty `pageInstructions` array.
+    BackgroundJobsQuery:
+      type: object
+      properties:
+        query:
+          type: object
+          properties:
+            select:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+            distinctResultsOnly:
+              type: boolean
+            filter:
+              type: object
+              properties:
+                logic:
+                  type: string
+                filterConditions:
+                  type: object
+                  properties:
+                    F1:
+                      type: object
+                      properties:
+                        lhs:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                        comparator:
+                          type: string
+                        rhs:
+                          type: object
+                          properties:
+                            value:
+                              type: string
+            sortBy:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  type:
+                    type: string
+        paging:
+          type: object
+          properties:
+            pageNumber:
+              type: integer
+            pageSize:
+              type: integer
+        useExtendedTimeout:
+          type: boolean
+      example:
+        query:
+          select:
+          - field: PegaPlatform__Name
+          - field: PegaPlatform__CreateDateTime
+          - field: PegaPlatform__Status
+          - field: PegaPlatform__BusinessID
+          - field: PegaPlatform__ID
+          - field: '@class'
+          distinctResultsOnly: false
+          filter:
+            logic: F1
+            filterConditions:
+              F1:
+                lhs:
+                  field: PegaPlatform__CreateDateTime
+                comparator: GTE
+                rhs:
+                  value: '2025-09-04T14:30:02.716Z'
+          sortBy:
+          - field: PegaPlatform__CreateDateTime
+            type: DESC
+        paging:
+          pageNumber: 1
+          pageSize: 101
+        useExtendedTimeout: false
+    LedgerEntriesQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            MemberExternalID:
+              type: string
+            FromDateTime:
+              type: string
+            ToDateTime:
+              type: string
+        query:
+          type: object
+          properties:
+            select:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+      example:
+        dataViewParameters:
+          MemberExternalID: '34567890'
+          FromDateTime: '2025-08-01T21:50:42.060Z'
+          ToDateTime: '2025-08-15T21:50:42.060Z'
+        query:
+          select:
+          - field: Loyalty__CurrencyAvailable
+          - field: Loyalty__CurrencyAwarded
+          - field: Loyalty__Type
+          - field: Loyalty__Member
+          - field: Loyalty__MemberBalance
+    MemberByExternalIDQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            ExternalID:
+              type: string
+      example:
+        dataViewParameters:
+          ExternalID: '34567890'
+    ProductByCodeQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            ProductCode:
+              type: string
+      example:
+        dataViewParameters:
+          ProductCode: '19520'
+    ProgramListQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+      example:
+        dataViewParameters: {}
+    RedemptionItemByVoucherQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            Voucher Code:
+              type: string
+      example:
+        dataViewParameters:
+          Voucher Code: 2312312a
+    RewardByExternalIDQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            ExternalID:
+              type: string
+      example:
+        dataViewParameters:
+          ExternalID: '45670'
+    SegmentsByStatusQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            Status:
+              type: string
+              description: Segment status to filter by (for example `Active` or `Inactive`).
+      example:
+        dataViewParameters:
+          Status: Active
+    StoreByCodeQuery:
+      type: object
+      properties:
+        dataViewParameters:
+          type: object
+          properties:
+            StoreCode:
+              type: string
+      example:
+        dataViewParameters:
+          StoreCode: NW-RJ451234
+    EmptyContentRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          description: Send an empty object.
+      example:
+        content: {}
+      description: Body for actions that need no input. Send an empty `content` object.
+    RemoveMembersFromSegmentRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__MembersList:
+              type: array
+              items:
+                type: object
+                properties:
+                  Loyalty__ExternalID:
+                    type: string
+                    description: Your own unique identifier for the record. Use it to look the record
+                      up later.
+              description: Members, identified by external ID.
+      example:
+        content:
+          Loyalty__MembersList:
+          - Loyalty__ExternalID: '34567890'
+          - Loyalty__ExternalID: '34567899'
+    UpdateProductRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            PegaPlatform__Description:
+              type: string
+              description: Description.
+            Loyalty__ProductCode:
+              type: string
+              description: Unique product code.
+            Loyalty__Brand:
+              type: string
+              description: Product brand.
+            Loyalty__Category:
+              type: string
+              description: Product category.
+            Loyalty__Incentivizable:
+              type: boolean
+              description: Whether purchases of this product can earn incentives.
+        pageInstructions:
+          type: array
+          items:
+            type: string
+          description: Optional page instructions. Send an empty array when not needed.
+      example:
+        content:
+          PegaPlatform__Name: Product
+          PegaPlatform__Description: UpdatedDescription
+          Loyalty__ProductCode: '195206'
+          Loyalty__Brand: Brand
+          Loyalty__Category: Category
+          Loyalty__Incentivizable: true
+        pageInstructions: []
+    UpdateRewardRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__RewardType:
+              type: string
+              description: Reward type (for example `stock_control`).
+            Loyalty__RewardExpiration:
+              type: string
+              description: Date and time the reward expires (ISO 8601, UTC).
+              format: date-time
+            Loyalty__RewardCost:
+              type: string
+              description: Cost of the reward.
+            Loyalty__DaysAvailable:
+              type: integer
+              description: Number of days the reward is available.
+            Loyalty__Prices:
+              type: array
+              items:
+                type: object
+                properties:
+                  PegaPlatform__Name:
+                    type: string
+                    description: Name of the member currency (for example `Points`).
+                  Loyalty__Amount:
+                    type: integer
+                    description: Price in this currency.
+              description: Price of the reward in each member currency.
+      example:
+        content:
+          Loyalty__RewardType: stock_control
+          Loyalty__RewardExpiration: '2025-09-06T04:00:00.000Z'
+          Loyalty__RewardCost: '10'
+          Loyalty__DaysAvailable: 5
+          Loyalty__Prices:
+          - PegaPlatform__Name: Points
+            Loyalty__Amount: 5
+    UpdateStoreRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            PegaPlatform__Name:
+              type: string
+              description: Display name.
+            PegaPlatform__Description:
+              type: string
+              description: Description.
+            Loyalty__StoreCode:
+              type: string
+              description: Unique store code.
+            Loyalty__Address:
+              type: object
+              properties:
+                Loyalty__Street:
+                  type: string
+                  description: Street.
+                Loyalty__City:
+                  type: string
+                  description: City.
+                Loyalty__StateProvince:
+                  type: string
+                  description: State or province.
+                Loyalty__PostalCode:
+                  type: string
+                  description: Postal code.
+                Loyalty__Country:
+                  type: string
+                  description: Country.
+              description: Store address.
+            Loyalty__IsParticipating:
+              type: boolean
+              description: Whether the store participates in the program.
+        pageInstructions:
+          type: array
+          items:
+            type: string
+          description: Optional page instructions. Send an empty array when not needed.
+      example:
+        content:
+          PegaPlatform__Name: Store4
+          PegaPlatform__Description: Store4 Description
+          Loyalty__StoreCode: NW-RJ451
+          Loyalty__Address:
+            Loyalty__Street: Street1
+            Loyalty__City: City1
+            Loyalty__StateProvince: State1
+            Loyalty__PostalCode: '12345'
+            Loyalty__Country: BRAZIL
+          Loyalty__IsParticipating: true
+        pageInstructions: []
+    UpdateMemberRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          properties:
+            Loyalty__DateOfBirth:
+              type: string
+              description: Date of birth (`YYYY-MM-DD`).
+              format: date
+            Loyalty__EmailAddress:
+              type: string
+              description: Email address.
+            Loyalty__FullName:
+              type: string
+              description: Full name.
+            Loyalty__MobileNumber:
+              type: string
+              description: Mobile phone number.
+      example:
+        content:
+          Loyalty__DateOfBirth: '2024-08-08'
+          Loyalty__EmailAddress: Member4567890@email.com
+          Loyalty__FullName: Member 34567890
+          Loyalty__MobileNumber: '9876543219'
+    UseVoucherRequest:
+      type: object
+      properties:
+        content:
+          type: object
+          description: Send an empty object.
+      example:
+        content: {}
+      description: Body for actions that need no input. Send an empty `content` object.
+    CreatedObjectResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            objectInfo:
+              type: object
+              properties:
+                availableActions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      ID:
+                        type: string
+                      links:
+                        type: object
+                        properties:
+                          open:
+                            type: object
+                            properties:
+                              href:
+                                type: string
+                              rel:
+                                type: string
+                              title:
+                                type: string
+                              type:
+                                type: string
+                      name:
+                        type: string
+                      type:
+                        type: string
+                availableProcesses:
+                  type: array
+                  items:
+                    type: string
+                objectTypeID:
+                  type: string
+                objectTypeName:
+                  type: string
+                createTime:
+                  type: string
+                createdBy:
+                  type: string
+                ID:
+                  type: string
+                businessID:
+                  type: string
+                lastUpdateTime:
+                  type: string
+                lastUpdatedBy:
+                  type: string
+                name:
+                  type: string
+                owner:
+                  type: string
+                sla:
+                  type: object
+                  properties:
+                    deadline:
+                      type: string
+                    goal:
+                      type: string
+                stageID:
+                  type: string
+                stageLabel:
+                  type: string
+                stages:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      entryTime:
+                        type: string
+                      ID:
+                        type: string
+                      links:
+                        type: object
+                        properties:
+                          open:
+                            type: object
+                            properties:
+                              href:
+                                type: string
+                              rel:
+                                type: string
+                              title:
+                                type: string
+                              type:
+                                type: string
+                      name:
+                        type: string
+                      type:
+                        type: string
+                      visited_status:
+                        type: string
+                      transitionType:
+                        type: string
+                status:
+                  type: string
+                urgency:
+                  type: string
+                associations:
+                  type: object
+                  properties:
+                    follows:
+                      type: boolean
+        ID:
+          type: string
+        confirmationNote:
+          type: string
+      example:
+        data:
+          objectInfo:
+            availableActions:
+            - ID: Edit
+              links:
+                open:
+                  href: /objects/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/actions/Edit
+                  rel: self
+                  title: Get object action details
+                  type: GET
+              name: Edit
+              type: Object
+            - ID: DeleteObject
+              links:
+                open:
+                  href: /objects/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/actions/DeleteObject
+                  rel: self
+                  title: Get object action details
+                  type: GET
+              name: Delete
+              type: Object
+            availableProcesses: []
+            objectTypeID: Loyalty__Store
+            objectTypeName: Store
+            createTime: '2026-11-25T20:29:22.728Z'
+            createdBy: systemuser_apiuser
+            ID: STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2
+            businessID: S-091KVW
+            lastUpdateTime: '2026-11-25T20:29:22.728Z'
+            lastUpdatedBy: systemuser_apiuser
+            name: Store6
+            owner: systemuser_apiuser
+            sla:
+              deadline: ''
+              goal: ''
+            stageID: Active
+            stageLabel: Active
+            stages:
+            - entryTime: '2026-11-25T20:29:22.740Z'
+              ID: Loyalty__Create
+              links:
+                open:
+                  href: /cases/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/stages/Loyalty__Create
+                  rel: self
+                  title: Jump to this stage
+                  type: PUT
+              name: Create
+              type: Primary
+              visited_status: completed
+              transitionType: create
+            - entryTime: '2026-11-25T20:29:22.741Z'
+              ID: Loyalty__Validation
+              links:
+                open:
+                  href: /cases/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/stages/Loyalty__Validation
+                  rel: self
+                  title: Jump to this stage
+                  type: PUT
+              name: Validation
+              type: Primary
+              visited_status: completed
+              transitionType: automatic
+            - entryTime: '2026-11-25T20:29:22.742Z'
+              ID: Loyalty__Active
+              links:
+                open:
+                  href: /cases/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/stages/Loyalty__Active
+                  rel: self
+                  title: Jump to this stage
+                  type: PUT
+              name: Active
+              type: Primary
+              visited_status: active
+              transitionType: manual
+            - ID: Loyalty__InActive
+              links:
+                open:
+                  href: /cases/STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2/stages/Loyalty__InActive
+                  rel: self
+                  title: Jump to this stage
+                  type: PUT
+              name: InActive
+              type: Primary
+              visited_status: future
+              transitionType: resolution
+            status: Open-Active
+            urgency: '10'
+            associations:
+              follows: false
+        ID: STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2
+        confirmationNote: This stage is ready to transition.
+      description: Details of the newly created record, including its `ID`, available actions and stage
+        information.
+    Store:
+      type: object
+      properties:
+        '@version':
+          type: integer
+        '@class':
+          type: string
+        PegaPlatform__Name:
+          type: string
+        PegaPlatform__ID:
+          type: string
+        PegaPlatform__CreateDateTime:
+          type: string
+        PegaPlatform__UpdateUser:
+          type: object
+          properties:
+            '@class':
+              type: string
+            PegaPlatform__ID:
+              type: string
+        PegaPlatform__CreateUser:
+          type: object
+          properties:
+            '@class':
+              type: string
+            PegaPlatform__ID:
+              type: string
+        PegaPlatform__UpdateDateTime:
+          type: string
+        PegaPlatform__ApplicationName:
+          type: string
+        PegaPlatform__UpdateUserID:
+          type: string
+        PegaPlatform__ApplicationVersion:
+          type: string
+        PegaPlatform__CreateUserID:
+          type: string
+        PegaPlatform__Urgency:
+          type: integer
+        PegaPlatform__ObjectTypeName:
+          type: string
+        PegaPlatform__Assignments:
+          type: array
+          items:
+            type: string
+        PegaPlatform__StageHistory:
+          type: array
+          items:
+            type: object
+            properties:
+              '@class':
+                type: string
+              PegaPlatform__ID:
+                type: string
+              PegaPlatform__pyCategory:
+                type: string
+              PegaPlatform__pxEnterStageTime:
+                type: string
+              PegaPlatform__pxStageName:
+                type: string
+              PegaPlatform__pyStatusValue:
+                type: string
+              PegaPlatform__QualifiedStageID:
+                type: string
+              PegaPlatform__pxStageID:
+                type: string
+              PegaPlatform__pxStageType:
+                type: string
+        PegaPlatform__Status:
+          type: string
+        PegaPlatform__BusinessID:
+          type: string
+        PegaPlatform__CurrentStageName:
+          type: string
+        PegaPlatform__QualifiedCurrentStageID:
+          type: string
+        PegaPlatform__ConfirmationNote:
+          type: string
+        PegaPlatform__HistoryCounter:
+          type: integer
+        PegaPlatform__CaseSLAEventID:
+          type: string
+        PegaPlatform__Description:
+          type: string
+        PegaPlatform__pzCaseTypeID:
+          type: string
+        PegaPlatform__CurrentStageID:
+          type: string
+        PegaPlatform__pzActiveStates:
+          type: array
+          items:
+            type: string
+        Loyalty__Origin:
+          type: string
+        Loyalty__StoreCode:
+          type: string
+        Loyalty__IsParticipating:
+          type: boolean
+        Loyalty__StoreStatus:
+          type: string
+        Loyalty__Address:
+          type: object
+          properties:
+            '@class':
+              type: string
+            PegaPlatform__ID:
+              type: string
+            Loyalty__StateProvince:
+              type: string
+            Loyalty__Street:
+              type: string
+            Loyalty__City:
+              type: string
+            Loyalty__PostalCode:
+              type: string
+            Loyalty__Country:
+              type: string
+      description: A store record.
+    DataViewResponse:
+      type: object
+      description: Data view results.
+      properties:
+        data:
+          type: array
+          description: Matching records.
+          items:
+            type: object
+            additionalProperties: true
+        resultCount:
+          type: integer
+          description: Number of records returned.
+        fetchDateTime:
+          type: string
+          format: date-time
+          description: When the data was fetched.
+    StoreListResponse:
+      type: object
+      description: Stores matching the store code.
+      properties:
+        data:
+          type: array
+          description: Matching records.
+          items:
+            $ref: '#/components/schemas/Store'
+        resultCount:
+          type: integer
+          description: Number of records returned.
+        fetchDateTime:
+          type: string
+          format: date-time
+          description: When the data was fetched.
+      example:
+        data:
+        - '@version': 1
+          '@class': Loyalty__Store
+          PegaPlatform__Name: Store6
+          PegaPlatform__ID: STE6TG95YWx0eV9fU3RvcmVfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E2
+          PegaPlatform__CreateDateTime: '2026-11-25T20:29:22.728Z'
+          PegaPlatform__UpdateUser:
+            '@class': PegaPlatform__User
+            PegaPlatform__ID: STE6TG95YWx0eV9fTG95YWx0eUFQSVVzZXJfNjk0ZWJkYTNlNTBkZTA5YTA2M2I3ZTRh
+          PegaPlatform__CreateUser:
+            '@class': PegaPlatform__User
+            PegaPlatform__ID: STE6TG95YWx0eV9fTG95YWx0eUFQSVVzZXJfNjk0ZWJkYTNlNTBkZTA5YTA2M2I3ZTRh
+          PegaPlatform__UpdateDateTime: '2026-11-25T20:29:22.728Z'
+          PegaPlatform__ApplicationName: Loyalty
+          PegaPlatform__UpdateUserID: systemuser_apiuser
+          PegaPlatform__ApplicationVersion: 1.0.0-1
+          PegaPlatform__CreateUserID: systemuser_apiuser
+          PegaPlatform__Urgency: 10
+          PegaPlatform__ObjectTypeName: Store
+          PegaPlatform__Assignments: []
+          PegaPlatform__StageHistory:
+          - '@class': PegaPlatform__Embed-StageHistory
+            PegaPlatform__ID: STE6UGVnYVBsYXRmb3JtX19FbWJlZC1TdGFnZUhpc3RvcnlfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E3
+            PegaPlatform__pyCategory: create
+            PegaPlatform__pxEnterStageTime: '2026-11-25T20:29:22.740Z'
+            PegaPlatform__pxStageName: Create
+            PegaPlatform__pyStatusValue: COMPLETED
+            PegaPlatform__QualifiedStageID: Loyalty__Create
+            PegaPlatform__pxStageID: Create
+            PegaPlatform__pxStageType: Primary
+          - '@class': PegaPlatform__Embed-StageHistory
+            PegaPlatform__ID: STE6UGVnYVBsYXRmb3JtX19FbWJlZC1TdGFnZUhpc3RvcnlfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E4
+            PegaPlatform__pyCategory: automatic
+            PegaPlatform__pxEnterStageTime: '2026-11-25T20:29:22.741Z'
+            PegaPlatform__pxStageName: Validation
+            PegaPlatform__pyStatusValue: COMPLETED
+            PegaPlatform__QualifiedStageID: Loyalty__Validation
+            PegaPlatform__pxStageID: Validation
+            PegaPlatform__pxStageType: Primary
+          - '@class': PegaPlatform__Embed-StageHistory
+            PegaPlatform__ID: STE6UGVnYVBsYXRmb3JtX19FbWJlZC1TdGFnZUhpc3RvcnlfNmIwNzQ1MjJkMWM4ZjFiNjJhN2Q2Y2E5
+            PegaPlatform__pyCategory: manual
+            PegaPlatform__pxEnterStageTime: '2026-11-25T20:29:22.742Z'
+            PegaPlatform__pxStageName: Active
+            PegaPlatform__pyStatusValue: ACTIVE
+            PegaPlatform__QualifiedStageID: Loyalty__Active
+            PegaPlatform__pxStageID: Active
+            PegaPlatform__pxStageType: Primary
+          PegaPlatform__Status: Open-Active
+          PegaPlatform__BusinessID: S-091KVW
+          PegaPlatform__CurrentStageName: Active
+          PegaPlatform__QualifiedCurrentStageID: Loyalty__Active
+          PegaPlatform__ConfirmationNote: This stage is ready to transition.
+          PegaPlatform__HistoryCounter: 3
+          PegaPlatform__CaseSLAEventID: goal:80c40492-73e0-8e4e-9011-cd8f732ea8cc
+          PegaPlatform__Description: Store6 Description
+          PegaPlatform__pzCaseTypeID: CaseType-Loyalty__Store-Loyalty__Store
+          PegaPlatform__CurrentStageID: Active
+          PegaPlatform__pzActiveStates: []
+          Loyalty__Origin: API
+          Loyalty__StoreCode: NW-RJ451234
+          Loyalty__IsParticipating: true
+          Loyalty__StoreStatus: Active
+          Loyalty__Address:
+            '@class': Loyalty__LocationAddress
+            PegaPlatform__ID: STE6TG95YWx0eV9fTG9jYXRpb25BZGRyZXNzXzZiMDc0NTIyZDFjOGYxYjYyYTdkNmNhYQ
+            Loyalty__StateProvince: State1
+            Loyalty__Street: Street1
+            Loyalty__City: City1
+            Loyalty__PostalCode: '12345'
+            Loyalty__Country: BRAZIL
+        resultCount: 1
+        fetchDateTime: '2026-12-09T14:41:23.625Z'
