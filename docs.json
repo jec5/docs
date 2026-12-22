@@ -45,14 +45,18 @@
             "pages": [
               "build/designer",
               "build/programs",
+              "build/terms-and-conditions",
               "build/datasets",
               "build/segments",
               "build/rewards",
+              "build/gift-cards",
               "build/incentives-config",
               "build/multistep-incentives",
+              "build/probabilistic-rewarding",
               "build/products",
               "build/stores",
               "build/caps",
+              "build/fraud-detection",
               "build/redemption-ceiling-rules",
               "build/tiers",
               "build/badges",
@@ -60,6 +64,7 @@
               "build/event-schedules",
               "build/profile-completion",
               "build/member-experience",
+              "build/member-ai-assistant",
               "build/receipt-upload"
             ]
           },

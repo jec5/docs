@@ -1,0 +1,78 @@
+---
+title: "Gift Cards"
+description: "Coming soon: Offer gift cards and other Tremendous payouts as rewards that members redeem with points or earn instantly."
+keywords:
+  - "gift cards"
+  - "Tremendous"
+  - "rewards"
+  - "redemption"
+  - "payouts"
+---
+
+Gift Cards adds [Tremendous](https://www.tremendous.com) as a fulfillment provider, so you can offer merchant gift cards, prepaid cards, bank and wallet payouts, donations and other Tremendous reward types. Fielo Loyalty keeps your points, catalog and redemption records, while Tremendous delivers the reward.
+
+## Set up Gift Cards
+
+### Connect your Tremendous account
+
+You use your own Tremendous account and fund your own balance. Your Fielo Customer Success team helps you set up production access and funding.
+
+In the settings, choose the environment (**Sandbox** or **Production**), enter your API key, and choose the funding source and default campaign. Select **Test connection** to confirm the key and see your balance. The key is stored encrypted and isn't shown in full again.
+
+<Tip>
+  Set up low-balance notifications in your Tremendous dashboard so redemptions don't fail for lack of funds.
+</Tip>
+
+### Add rewards
+
+You can add two kinds of [reward](/build/rewards):
+
+- **Single product**: Pick a Tremendous product and denomination. The name, images, usage instructions, disclosures and documents come from Tremendous.
+- **Reward of your choice**: Pick or create a Tremendous campaign with several products. The member chooses one when they collect the reward.
+
+Your catalog stays in step with Tremendous. If a product is removed or a denomination is no longer valid, the reward is deactivated and admins are notified.
+
+### Set points prices
+
+Set a points-to-currency rate for each currency, such as 100 points for 1 USD, with a rounding rule. Fielo calculates the price of each gift card reward from the rate, and you can override individual rewards. If a reward's currency differs from your Tremendous balance currency, Tremendous converts it.
+
+### Choose how rewards are delivered
+
+Set a delivery method for the program and override it on individual rewards.
+
+| Method | How the member gets the reward |
+| --- | --- |
+| Email | Tremendous emails it to the member |
+| SMS | Tremendous texts it to the member's phone number |
+| Link | The member opens it from the Member Portal or your own app |
+
+## Grant gift cards instantly
+
+Select a Tremendous reward as an instant reward in an [incentive rule](/build/incentives-config) to reward behavior without the member spending points. Caps and [redemption ceiling rules](/build/redemption-ceiling-rules) apply as they do to other instant rewards.
+
+## How members use it
+
+Members redeem gift cards from the [Member Portal](/build/member-experience) as they do other rewards. When the reward is ready, they select **Open my reward** to collect it on Tremendous's page. Any payout details are entered there, so Fielo never handles them.
+
+## Use the API
+
+The redemption item API returns fulfillment and delivery status, product details, denomination, expiry and, when you request it, a reward link for the member who owns the redemption.
+
+<Warning>
+  Treat reward links like passwords. Request one when the member needs it and don't store it.
+</Warning>
+
+## Track and resolve redemptions
+
+A redemption item completes when delivery succeeds. Tremendous doesn't report whether the member has spent the reward.
+
+| What happens | Result in Fielo |
+| --- | --- |
+| Order placed, delivery pending | The item stays open |
+| Delivery succeeds | The item is completed |
+| Delivery fails | The item is flagged. You can resend, or cancel and return the points. |
+| Order fails or is canceled | Points are returned and the item is flagged |
+| Tremendous flags the reward for fraud review | The item is marked under review |
+| Tremendous blocks or cancels the reward | Points are returned, even if the item was completed |
+
+Flagged items appear in an exception queue with the error and a suggested action. For temporary or funding problems, select **Retry** once the cause is fixed. The member is never issued the same reward twice.

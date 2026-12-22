@@ -1,0 +1,65 @@
+---
+title: "Probabilistic Rewarding"
+description: "Reward members by chance: give an incentive rule a probability of paying out, or draw one reward from a weighted reward pool."
+keywords:
+  - "probability"
+  - "reward pool"
+  - "gamification"
+  - "spin to win"
+  - "mystery reward"
+---
+
+Probabilistic Rewarding lets an [incentive rule](/build/incentives-config) pay out by chance. Use it to add surprise to your program or to control reward spend. There are two options:
+
+- **Reward probability**: The member either gets all of the rule's rewards or none of them.
+- **Reward pool**: The rule draws one reward, or nothing, from a set of weighted outcomes.
+
+For example, a pool can give a 30% chance of 100 points, a 50% chance of 200 points and a 20% chance of a coffee voucher. You can present the same outcome to members as a spin-to-win, scratch card or mystery box in your own member experience.
+
+## Set a reward probability
+
+On the rule's rewards, enter a **Reward Probability** from 1 to 99. Leave it blank or enter 100 to always reward qualifying members.
+
+At 20, each qualifying activity has a 20% chance of earning the rule's rewards.
+
+## Use a reward pool
+
+### Create a pool
+
+Create reward pools under **Reward Setup**. A pool belongs to one program, and each entry has:
+
+- _Reward_: A currency reward (Fixed Value, Multiplier or Divisor) or an instant reward. Badges can't be added to a pool.
+- _Weight_: The percentage chance of this outcome, from 0 to 100.
+- _Status_: _Open-Active_ or _Resolved-Inactive_.
+
+The weights of active entries can't add up to more than 100. Whatever is left is the chance of no reward. With weights of 20 and 40, members have a 40% chance of getting nothing.
+
+The pool's history records every entry added, changed or removed, with who made the change and when.
+
+### Add the pool to a rule
+
+On the rule's rewards, turn on **Use Reward Pool?** and select a pool. The list shows the program's _Open-Active_ pools that have at least one active entry with a weight above 0. A rule that uses a pool can't have other rewards or a reward probability.
+
+<Info>
+  Rules with a reward probability or a reward pool must be **No Competition**. They aren't available on multirule rewards.
+</Info>
+
+## How draws work
+
+Fielo draws during incentive processing, when a member's activity meets the rule's criteria.
+
+- A sale is drawn once. Reprocessing it uses the original result.
+- Presales and earning simulations don't draw. They show the chance of earning the reward.
+- A rule counts as fired whether or not it rewards, so it counts toward [caps](/build/caps) and accrual limits.
+- If an instant reward is drawn but is out of stock, the member gets nothing. There's no second draw.
+- You can edit a pool that active rules use. Past results keep the odds that applied when they were drawn.
+
+## Review results
+
+The incentive result on the sale or event shows the number drawn, the odds and what was granted. When a draw gives nothing, no ledger entry or redemption is created, and the rule appears as dismissed with the reason **Probabilistic Rule: No Reward**.
+
+The processing API returns the outcome in the same granted and dismissed rewards structure as other rules, so your member experience can show it directly.
+
+## Configure through MCP
+
+You can create reward pools and set a rule's probability or pool through [MCP](/integrations#mcp).

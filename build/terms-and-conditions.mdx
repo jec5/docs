@@ -1,0 +1,79 @@
+---
+title: "Terms & Conditions"
+description: "Coming soon: Publish versioned program terms, collect member acceptance on the Member Portal or through the API, and keep a permanent record of who accepted what."
+keywords:
+  - "terms and conditions"
+  - "T&C"
+  - "consent"
+  - "acceptance"
+  - "versions"
+---
+
+Each program can publish its own Terms & Conditions as numbered versions. Members accept them on the [Member Portal](/build/member-experience) or through the [Fielo Loyalty API](/api-reference), and every acceptance is stored with the exact version accepted. Members who haven't accepted the current terms can't earn or redeem.
+
+## Set up Terms & Conditions
+
+### Write a draft
+
+Create a draft from scratch or by copying the active version. Drafts are never visible to members or returned by the API, and a program can have one draft at a time.
+
+- _Title_: The name members see.
+- _Content_: Plain or rich text, in a single language.
+- _Summary of changes_: Optional. Members see it when they're asked to accept again.
+- _Requires re-acceptance_: Whether members who accepted an earlier version must accept this one. The first version always requires acceptance.
+
+### Publish a version
+
+When you publish, choose an effective date and time. It defaults to now and can't be in the past. The version receives the next version number and its content is locked. To correct a mistake in a published version that is already active, publish a new one.
+
+| Status | Meaning |
+| --- | --- |
+| Draft | Being edited |
+| Scheduled | Published with a future effective date. You can cancel it, which returns it to Draft. |
+| Active | In force. A program has one active version at a time. |
+| Superseded | Replaced by a newer version and kept permanently |
+
+If you choose to require re-acceptance, the publish confirmation shows how many _Open-Active_ members will be asked to accept again.
+
+### Require acceptance
+
+Turn on **Require T&C acceptance** in the program settings. It's off by default, and you can turn it on once the program has an active or scheduled version.
+
+<Warning>
+  There is no grace period. Turning the setting on, or activating a version that requires re-acceptance, stops every _Open-Active_ member from earning and redeeming until they accept.
+</Warning>
+
+Turning the setting off removes the acceptance step and the block immediately. Versions and acceptance records are kept.
+
+## What happens while acceptance is pending
+
+- Sales and events from any source earn no rewards. Accepting later doesn't reward them retroactively.
+- Redemption requests are rejected, both on the portal and through the API.
+- Balances and tier don't change, and the member's status stays _Open-Active_.
+
+_Open-Prospective_ members are asked to accept only after they become _Open-Active_.
+
+## How members accept
+
+On their next visit to the Member Portal, members with pending terms see the full text instead of Home. They tick **I have read and accept** and select **Accept**. They can also sign out without accepting, in which case nothing is recorded.
+
+When a new version requires re-acceptance, the summary of changes appears above the full text.
+
+At any time, members can open **Terms & Conditions** from their **Profile** to read the version they accepted, when they accepted it and any newer version in force.
+
+## Use the API
+
+If you build your own member experience, you can:
+
+- Get the current terms of a program.
+- Get a member's status, using their External ID: **Current**, **Re-acceptance required** or **Not accepted**.
+- Record that a member accepted a specific version, optionally with the time of acceptance, IP address, user agent and device.
+
+Acceptance always refers to a specific version. Recording the same acceptance twice returns the existing record. A redemption refused for pending terms returns an error code that says so, so your app can send the member to the acceptance step.
+
+## Track acceptance
+
+- **Version history**: Every version with its status, effective period, publisher and number of acceptances. For the active version you also see how many members are current, need to accept again or have not accepted.
+- **Member record**: The **Terms & Conditions** tab shows the member's current status and every acceptance, with date, channel (Portal or API) and context.
+
+Acceptance records can't be edited or deleted.

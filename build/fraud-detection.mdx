@@ -1,0 +1,74 @@
+---
+title: "Fraud Detection"
+description: "Coming soon: Detect abnormal activity in real time and monitor, hold or block it before rewards leave your program."
+keywords:
+  - "fraud"
+  - "anomaly detection"
+  - "holds"
+  - "blocks"
+  - "review queue"
+---
+
+Fraud Detection checks sales, accruals, redemptions and manual balance adjustments as they happen, whether the abuse comes from one member or many. It combines limits that you set with baselines of normal activity. It complements [caps](/build/caps), which keep working as they do today.
+
+## Create rules
+
+A rule applies to one operation type and belongs to a program. Rules can be _Draft_, _Active_ or _Inactive_.
+
+### Threshold rules
+
+Set a limit on the number of operations, their total value, or the value of a single operation. Counts and totals use a rolling period of minutes, hours or days, and can be measured per member, per source or across the program. Cross-member rules can also count distinct members, for example many members redeeming at one store within an hour. You can narrow a rule by attributes such as data set, currency, store, product or reward.
+
+Threshold rules also let you limit how much each member can redeem.
+
+### Baseline rules
+
+Compare activity with the member's own history, the program's typical member or the program's total activity. Choose a **Low**, **Medium** or **High** sensitivity and a minimum value below which the rule never matches. Baselines use the last 90 days by default.
+
+<Info>
+  Until a program has 30 days of history, baseline rules only monitor. You can also set date ranges, such as a seasonal peak, in which they only monitor.
+</Info>
+
+## Choose the response
+
+| Action | What happens |
+| --- | --- |
+| Monitor | The operation goes ahead and the match is recorded |
+| Hold | The operation waits for review |
+| Block | The operation is refused |
+
+Hold and Block rules can apply to just the matching operation, or also to later operations from the members involved, from the same source (store, product or API client), or to every operation of that type in the program. Wider blocks last a set number of hours or until an admin lifts them. When several rules match, the strictest action applies.
+
+Blocking a member changes their status to _Resolved-BlockAll_, which stops both earning and redemption. If the rule stops only accruals, the status is _Resolved-BlockAccruals_.
+
+Callers receive a generic reason code that doesn't reveal the rule or its limit.
+
+## What happens to held operations
+
+| Operation | While held |
+| --- | --- |
+| Sale | Stored as _Pending-Review_. No incentives run until release. |
+| Accrual | The reward can't be used and doesn't count toward tiers |
+| Redemption | Currency and stock are reserved, and nothing is issued |
+| Manual adjustment | No balance changes until a different admin approves it |
+
+If detection is temporarily unavailable, sales and accruals go through and are flagged for a later check, while redemptions and manual adjustments are held.
+
+## Review holds
+
+The review queue lists held operations, oldest first, with the rules matched, observed and normal values, and the member's recent activity. Release or reject items individually or in bulk. Rejecting requires a reason. A rejected redemption returns the currency with its original expiry dates.
+
+Holds never expire on their own. Unreviewed holds trigger a reminder and then an escalation, after 24 hours by default.
+
+## Tune and control
+
+- **Test a rule**: Run a draft or edited rule against past activity to see what it would have caught, without affecting members or balances.
+- **Exclusions**: Exempt trusted members or sources from one rule or all rules, with a reason and an optional expiry date.
+- **Active blocks**: See every block with its scope, rule and expiry, lift one with a reason, or block a source or operation type yourself. Lifting a block doesn't release held or rejected operations.
+- **Alerts**: Choose who is told about which rules and actions, by email and in the app. Repeated matches are grouped.
+
+## Dashboard and audit trail
+
+The dashboard shows matches, held and blocked value, active blocks, the release rate of each rule and the top members and sources. A high release rate suggests a rule is raising false alarms.
+
+Every match, action, block, review decision, rule change and exclusion is recorded with who and when. Audit records can't be edited or deleted, and you can export them.
