@@ -61,6 +61,203 @@ Notifications keep members informed about points earned, rewards and other progr
   ![Member portal notifications page](/images/member-portal/notifications.jpg)
 </Frame>
 
+## Configure the portal views
+
+Admins control what members see on each portal page: which widgets appear, in what order, and how each one behaves.
+
+To open the settings, select your avatar, then **Administration** > **Configurations** > **Member Portal**.
+
+<Frame>
+  ![Member Portal configuration page with the Receipts page setting and a list of eight portal views](/images/member-portal/settings/member-portal-configuration.png)
+</Frame>
+
+### Portal pages
+
+| View | Page members see | Default widgets |
+| --- | --- | --- |
+| Portal Home | Home | Member Balance, Recommended, Ways to Earn, Notifications, Recent Activity, Rewards |
+| Portal Earn | Earn | Member Balance, Ways to Earn, Badges |
+| Portal Redeem | Redeem | Member Balance, Rewards, My Redemptions |
+| Portal Profile | Profile | Member Profile |
+| Portal Notifications | Notifications | Notifications |
+| Portal Receipts | Receipts | Receipts |
+| Portal Invoices | Invoices | Receipts |
+| Portal Documents | Documents | Receipts |
+
+The **Receipts page** setting at the top of the configuration page decides which of the last three pages appears in the portal. Enter **Receipts**, **Invoices**, **Documents** or **Hidden**, then select **Save**.
+
+### Page settings
+
+Select a view to open its page settings.
+
+<Frame>
+  ![Page settings for Portal Home, with a preview and the widgets in Region A and Region B](/images/member-portal/settings/view-editor-home.png)
+</Frame>
+
+| Setting | What it controls |
+| --- | --- |
+| **Name**, **Heading**, **Icon** | How the page is named and labelled |
+| **Hide heading** | Removes the page heading |
+| **Layout** | One column, Two column, Narrow wide, Wide narrow (default) or Dynamic |
+| **Include banner** | Adds a banner to the page |
+| **Region A**, **Region B** | The widgets on the page. Drag to reorder, select **Add** to add one or the trash icon to remove one |
+
+<Note>
+  Standard views are read-only. To change one, choose **Override** from the view's actions menu first.
+</Note>
+
+### Widget settings
+
+Select the gear icon next to a widget to change its settings. Every widget has **Hide component**, which hides the widget's content. Most widgets also let you show or change the section title and set background and icon colors.
+
+The values in the screenshots are examples. Defaults can differ between pages for the same widget.
+
+<AccordionGroup>
+  <Accordion title="Member Balance">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Show a title above the balance card**, **Title** | Adds your own title |
+    | **Show the balance card** | Shows or hides the card. On by default on Home, off on Earn and Redeem |
+    | **Show the member status banner** | Tells members when earning or redemptions are paused |
+    | **Show the greeting** | Greets the member |
+    | **Show how many rewards the member can redeem now** | Adds the count of redeemable rewards |
+    | **How many currencies to show** | The first balance (Home default) or the first two (Earn and Redeem default) |
+    | **Currency abbreviations** | Short forms for currency names, for example `Points=pts\|pt, Miles=miles` |
+    | **How the next-tier line is measured** | **Balance**: what is left to reach the next tier, in the tier's currency. **Sales**: spend over the last 12 months against the next tier's threshold |
+
+    <Frame>
+      ![Member Balance widget settings](/images/member-portal/settings/widget-member-balance.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Recommended">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Recommended incentive** | The incentive to feature |
+    | **How the incentive opens** | **Contextual**: a sheet on mobile, inside the card on desktop. **Accordion**: the row expands in place |
+    | **Currency abbreviations** | Short forms for currency names |
+    | **Symbol used in rates** | The symbol in rates such as "10 pts per \$1" |
+
+    <Frame>
+      ![Recommended widget settings](/images/member-portal/settings/widget-recommended.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Ways to Earn">
+    | Setting | What it controls |
+    | --- | --- |
+    | **How many rows to show** | The first rows with a **View all** link (Home), or every row (Earn) |
+    | **Number of rows shown** | How many rows appear before **View all**. Home shows 3 |
+    | **Text of the View all link** | Your wording for the link |
+    | **Incentive IDs** | Specific incentives, by ID |
+    | **Incentive not repeated in the list** | Leaves one incentive out, such as the one already featured |
+    | **Show the upload card** | Shows the receipt upload card (coming soon) |
+    | **Show the filters** | Set separately for the short list and the full list |
+    | **How an incentive opens** | Contextual or Accordion |
+    | **Currency abbreviations**, **Symbol used in rates** | How amounts and rates are written |
+
+    <Frame>
+      ![Ways to Earn widget settings](/images/member-portal/settings/widget-ways-to-earn.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Rewards">
+    | Setting | What it controls |
+    | --- | --- |
+    | **How many rewards to show** | Rewards the member can redeem first, with a **View all** link (Home), or every reward (Redeem) |
+    | **Number of rewards shown** | How many rewards appear before **View all**. Home shows 4 |
+    | **Text of the View all link** | Your wording for the link |
+    | **Show the description in the list** | Adds each reward's description |
+    | **Show a notice above the list** | Tells members when redemptions are paused |
+    | **Show the filters** | Set separately for the short list and the full list |
+    | **Currency abbreviations** | Short forms for currency names |
+
+    <Frame>
+      ![Rewards widget settings](/images/member-portal/settings/widget-rewards.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="My Redemptions">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Number of rows shown before View all** | Defaults to 3 |
+
+    <Frame>
+      ![My Redemptions widget settings](/images/member-portal/settings/widget-my-redemptions.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Recent Activity">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Number of rows shown before View all** | Defaults to 5 |
+    | **How many days back the activity goes** | Defaults to 60 |
+    | **Show the filters** | All, Points, Redemptions and Tiers filters on the expanded list |
+    | **Currency abbreviations** | Short forms for currency names |
+    | **Icon style** | Neutral (default) or colored by event type |
+
+    <Frame>
+      ![Recent Activity widget settings](/images/member-portal/settings/widget-recent-activity.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Notifications">
+    | Setting | What it controls |
+    | --- | --- |
+    | **How notifications are shown** | **Page**: a list grouped by day (Notifications page). **Overlay**: a centered message for the newest unseen notification, shown once (Home) |
+    | **How many days back notifications go** | Defaults to 60 |
+    | **Currency abbreviations** | Short forms for currency names |
+    | **Icon style** | Neutral (default) or colored by event type |
+
+    <Frame>
+      ![Notifications widget settings](/images/member-portal/settings/widget-notifications.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Badges">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Section title** | The heading above the badges, such as "Your badges" |
+    | **Show the filters** | Adds filters to the badge list |
+
+    <Frame>
+      ![Badges widget settings](/images/member-portal/settings/widget-badges.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Member Profile">
+    | Setting | What it controls |
+    | --- | --- |
+    | **Show the leaderboard name** | Shows the member's leaderboard name |
+    | **Show the Program row** | Shows the member's program |
+    | **Show the Edit contact details button** | Lets members update their contact details |
+
+    <Frame>
+      ![Member Profile widget settings](/images/member-portal/settings/widget-member-profile.png)
+    </Frame>
+  </Accordion>
+
+  <Accordion title="Receipt">
+    Used on the Receipts, Invoices and Documents pages. It has the common settings only: hide the component, show the section title and set colors.
+
+    <Frame>
+      ![Receipts widget settings](/images/member-portal/settings/widget-receipts.png)
+    </Frame>
+  </Accordion>
+</AccordionGroup>
+
+### Advanced widget settings
+
+Each widget also has an **Advanced** section. Most portals can keep these defaults.
+
+| Setting | What it controls |
+| --- | --- |
+| **Program** | The program the widget uses |
+| **Show the no-member notice** | Shows a notice when the signed-in user has no member record |
+| **Lookup timeout** | How long the widget waits for data. Defaults to 20 |
+| **Date language** | Language used for dates. Defaults to `en` |
+| **Bottom navigation clearance** | Space kept above the bottom navigation, on widgets that have it. Defaults to 88 |
+
 ## Build your own member experience
 
 Prefer to surface loyalty data in your own app, website or storefront? Everything in the portal is available through the [Fielo Loyalty API](/api-reference), so you can embed the same experience on the touchpoints your members already use.
