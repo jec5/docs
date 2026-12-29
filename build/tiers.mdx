@@ -26,7 +26,25 @@ If a member is not upgraded within this period of time, he or she is reevaluated
 
 ### Add a Tier
 
-For each tier, you define a threshold for tier entry (based on the measure you've selected). One tier is allowed to not have a threshold, which means it is the base (or default) tier that all members are eligible for if they haven't met the threshold for any other tier.
+For each tier, you define a threshold for tier entry (based on the measure you've selected) and an _Order_. One tier is allowed to not have a threshold, which means it is the base (or default) tier that all members are eligible for if they haven't met the threshold for any other tier.
+
+#### Set the tier order
+
+The _Order_ field ranks your tiers from highest to lowest. Give the highest tier order **1**, the next one down order **2**, and so on, so that the lowest tier has the last number.
+
+For example:
+
+| Tier | Order | Threshold (points) |
+| --- | --- | --- |
+| Gold | 1 | 10,000 |
+| Silver | 2 | 5,000 |
+| Bronze | 3 | None (base tier) |
+
+Fielo always evaluates tiers by order number: 1 first, then 2, 3 and so on to the last. A member who qualifies for more than one tier is placed in the one evaluated first. In this example, a member with 12,000 points meets the thresholds for both Gold and Silver, and is placed in Gold.
+
+<Warning>
+  Set the order carefully. If a lower tier has a smaller order number than a higher one, members can be placed in the lower tier even though they qualify for the higher one.
+</Warning>
 
 ### Upgrade
 
