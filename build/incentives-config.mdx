@@ -49,13 +49,17 @@ Currency rewards require the following:
 - _Expiration Mode_: Currency can be set to expire in a number of **Hours**, **Days** or **Months** from the moment it was earned, on a **Specific Date**, or annually on a **Recurring Date** (e.g. every year on 1st Jan). It can also be set for **No Expiration**.
 - _Units Until Expiration_: If "Hours", "Days" or "Months" is selected, this is the number of hours, days or months members will have to use the currency they earn through this rule.
 - _Expiration Date Time_: If "Specific Date" or "Recurring Date" is selected, this is the date (either specific or annual) that the currency given through this rule will expire.
-- _Expiration Resolution_: **Full Day** means that, on the last day their currency is valid, members will have the entire day to use it, whilst **Exact TIme** means the currency will expire at the same time of day as it was earned.
+- _Expiration Resolution_: **Full Day** means that, on the last day their currency is valid, members will have the entire day to use it, whilst **Exact Time** means the currency will expire at the same time of day as it was earned.
 
 Instant rewards require the following:
 
 - _Reward Mode_: **Fixed Value** means the reward given will be the same for all members, while **Specified by Field** means the reward will be indicated by an attribute of the incentivized activity.
 - _Reward_: If "Fixed Value" is selected, this is the catalog reward that will be granted.
 - _Source Reward Field_: If "Specified by Field" is selected, this is the attribute that will indicate the catalog reward to be granted.
+
+### Reward by Chance
+
+A No Competition rule can also pay out by chance. Give it a reward probability, or draw one reward from a weighted reward pool. See [Probabilistic Rewarding](/build/probabilistic-rewarding).
 
 ## Activate an Incentive
 
@@ -71,7 +75,7 @@ For incentives with a start date/time in the future, be assured that even in _Op
 
 ## Statuses
 
-Incentives can be in one of three statuses:
+Incentives can be in one of four statuses:
 
 - _New_: The incentive was created via AI and requires review prior to activation.
 - _Pending-Define Incentive Rules_: The incentive is in the process of being built. It needs to be activated before the rules will begin processing.

@@ -7,7 +7,7 @@ A sale represents a purchase made by one of your customers. It is a core behavio
 
 ### Processing
 
-Sales are typically fed to Fielo from an external system of record via API, either in real time or by scheduled job. Fielo can process sales with line item granularity, as well as flat sales data.
+Sales are typically fed to Fielo from an external system of record via API, either in real time or by scheduled job. They can also arrive through a webhook or bulk data import (see [Integrations](/integrations)), or from [receipts that members upload](/build/receipt-upload). Fielo can process sales with line item granularity, as well as flat sales data.
 
 When a sale is registered into Fielo, it enters a queue which is cleared on a first-in, first-out basis. The sale is evaluated against the incentive rules of the program to which the customer belongs and, if any rules apply, the customer is rewarded.
 
